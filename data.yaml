@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 10
+names: ['Gloves Off', 'Gloves On', 'Helmet Off', 'Helmet On', 'Mask Off', 'Mask On', 'Safety Boot On', 'Safety Boot off', 'Vest Off', 'Vest On']
+
+roboflow:
+  workspace: hi-6aoth
+  project: maybe_good_data_helpme-dyqxp
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/hi-6aoth/maybe_good_data_helpme-dyqxp/dataset/2

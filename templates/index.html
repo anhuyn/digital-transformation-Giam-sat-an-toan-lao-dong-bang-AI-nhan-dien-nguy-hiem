@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Giám sát An Toàn Lao Động</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --bg:#0f172a; --card:#0b1220; --muted:#94a3b8; --accent:#22c55e; --primary:#3b82f6; --ring: rgba(59,130,246,.4); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(59,130,246,.15), transparent),
+                  radial-gradient(1200px 600px at 120% 110%, rgba(34,197,94,.15), transparent),
+                  var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      padding: 24px;
+    }
+    .container { width: 100%; max-width: 980px; }
+    .header {
+      display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px;
+    }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand i { color: var(--accent); font-size: 28px; }
+    .brand h1 { margin:0; font-size: 22px; letter-spacing:.2px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top:4px; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border: 1px solid rgba(148,163,184,.15);
+      border-radius: 16px;
+      box-shadow: 0 20px 80px rgba(2,6,23,.45);
+      padding: 24px;
+    }
+    .section { display:grid; grid-template-columns: 1fr; gap:20px; }
+    @media (min-width: 900px){ .section{ grid-template-columns: 1fr 1fr; } }
+    .panel { background: var(--card); border:1px solid rgba(148,163,184,.15); border-radius:14px; padding:20px; }
+    .panel h2 { margin:0 0 10px; font-size:16px; color:#e2e8f0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toggle {
+      display:flex; gap:12px; align-items:center; background:#0f172a; border:1px solid rgba(148,163,184,.15);
+      padding:6px; border-radius:12px; width:fit-content;
+    }
+    .toggle label { padding:10px 14px; border-radius:8px; cursor:pointer; color:#cbd5e1; font-weight:600; }
+    .toggle input { display:none; }
+    .toggle input:checked + span { background:#111827; color:#fff; box-shadow: inset 0 0 0 2px var(--primary); }
+    .dropzone {
+      border: 2px dashed rgba(148,163,184,.35); border-radius:14px; padding:20px; text-align:center; background:#0b1220;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+    .dropzone.dragover { border-color: var(--primary); background: rgba(30,58,138,.35); box-shadow: 0 0 0 3px var(--ring); }
+    .dropzone i { font-size: 28px; color: var(--primary); }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:10px; width:100%;
+      padding:14px 16px; border-radius:12px; border:none; cursor:pointer; font-weight:700; font-size:16px;
+      background: linear-gradient(135deg, var(--primary), #2563eb); color:#fff; box-shadow: 0 10px 30px rgba(37,99,235,.35);
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .hint { font-size:12px; color:var(--muted); margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <i class="fas fa-shield-halved"></i>
+        <div>
+          <h1>Giám sát An Toàn Lao Động bằng AI</h1>
+          <div class="sub">Phát hiện vi phạm PPE theo thời gian thực từ webcam hoặc video tải lên</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form method="POST" enctype="multipart/form-data" id="form">
+        <div class="section">
+          <div class="panel">
+            <h2><i class="fas fa-video"></i> Nguồn video</h2>
+            <div class="muted">Chọn giữa webcam hoặc tải video từ máy của bạn.</div>
+            <div class="toggle" style="margin-top:12px;">
+              <label>
+                <input type="radio" name="source_type" value="webcam" checked>
+                <span>Webcam</span>
+              </label>
+              <label>
+                <input type="radio" name="source_type" value="upload">
+                <span>Tải video</span>
+              </label>
+            </div>
+            <div id="webcamIndex" style="display:block; margin-top:12px;">
+              <label style="display:block; font-weight:600; color:#e2e8f0; margin-bottom:6px;">Chỉ số camera (index)</label>
+              <input type="number" name="cam_index" value="0" min="0" step="1" 
+                     style="width:120px; padding:10px; border-radius:10px; border:1px solid rgba(148,163,184,.25); background:#0f172a; color:#e5e7eb;">
+              <div class="hint">Nếu không đúng luồng OBS, đổi 1, 2, 3... rồi thử lại.</div>
+            </div>
+          </div>
+
+          <div class="panel" id="uploadPanel" style="display:none;">
+            <h2><i class="fas fa-upload"></i> Tải video lên</h2>
+            <div class="muted">Kéo & thả tệp vào đây hoặc bấm để chọn. Hỗ trợ mp4, avi, mov...</div>
+            <div id="dropzone" class="dropzone" tabindex="0">
+              <i class="fas fa-cloud-arrow-up"></i>
+              <div style="margin-top:8px; color:#e5e7eb; font-weight:600;">Thả tệp vào đây</div>
+              <div class="hint">Giới hạn kích thước tùy cấu hình máy chủ</div>
+            </div>
+            <input type="file" name="video" id="fileInput" style="display:none;" />
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <button type="submit" class="btn"><i class="fas fa-play"></i> Bắt đầu giám sát</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const radios = document.querySelectorAll('input[name="source_type"]');
+    const uploadPanel = document.getElementById('uploadPanel');
+    const webcamIndex = document.getElementById('webcamIndex');
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+
+    function updateSourceUI(){
+      const val = document.querySelector('input[name="source_type"]:checked').value;
+      uploadPanel.style.display = val === 'upload' ? 'block' : 'none';
+      webcamIndex.style.display = val === 'webcam' ? 'block' : 'none';
+    }
+    radios.forEach(r => r.addEventListener('change', updateSourceUI));
+    updateSourceUI();
+
+    dropzone.addEventListener('click', ()=> fileInput.click());
+    dropzone.addEventListener('keypress', (e)=> { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); fileInput.click(); }});
+    ;['dragenter','dragover'].forEach(ev=> dropzone.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); dropzone.classList.add('dragover'); }));
+    ;['dragleave','drop'].forEach(ev=> dropzone.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); dropzone.classList.remove('dragover'); }));
+    dropzone.addEventListener('drop', e=>{
+      const files = e.dataTransfer.files; if(files && files.length){ fileInput.files = files; }
+    });
+  </script>
+</body>
+</html>

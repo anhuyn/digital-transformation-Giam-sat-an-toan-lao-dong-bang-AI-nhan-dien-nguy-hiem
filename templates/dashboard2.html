@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Upload (1 phút)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --bg:#0f172a; --card:#0b1220; --muted:#94a3b8; --primary:#3b82f6; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',sans-serif;color:#e5e7eb;background:radial-gradient(1200px 600px at 20% -10%, rgba(59,130,246,.15), transparent),radial-gradient(1200px 600px at 120% 110%, rgba(34,197,94,.15), transparent),var(--bg);min-height:100vh;padding:20px}
+    .container{max-width:1200px;margin:0 auto}
+    h1{margin:0 0 12px 0;font-size:22px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));border:1px solid rgba(148,163,184,.15);border-radius:16px;box-shadow:0 20px 80px rgba(2,6,23,.45);padding:16px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{background:#0b1220;border:1px solid rgba(148,163,184,.15);border-radius:12px;padding:12px}
+    .stat h3{margin:0 0 8px 0;font-size:14px;color:#cbd5e1}
+    .val{font-size:22px;font-weight:800}
+    table{width:100%;border-collapse:collapse;background:#0b1220;border:1px solid rgba(148,163,184,.15);border-radius:12px;overflow:hidden}
+    th,td{padding:10px;border-bottom:1px solid rgba(148,163,184,.1);text-align:center}
+    th{background:#0f172a}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35);font-weight:700}
+    .row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .muted{color:var(--muted)}
+    input[type=number]{width:90px;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:#0f172a;color:#e5e7eb}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg, var(--primary), #2563eb);color:#fff;text-decoration:none;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row">
+      <h1><i class="fas fa-gauge-high"></i> Dashboard Upload (1 phút)</h1>
+      <div class="controls">
+        <span class="muted">Cửa sổ (giây):</span>
+        <input id="win" type="number" value="60" min="30" step="10">
+        <a class="btn" href="/" title="Trang chủ"><i class="fas fa-house"></i> Trang chủ</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat">
+          <h3>Tổng vi phạm</h3>
+          <div class="val" id="total">0</div>
+        </div>
+        <div class="stat">
+          <h3>Vi phạm nhiều nhất</h3>
+          <div class="val" id="top">—</div>
+        </div>
+        <div class="stat">
+          <h3>Nguồn</h3>
+          <div class="val">Upload</div>
+        </div>
+      </div>
+      <div class="stat" style="margin-top:12px">
+        <h3>Đếm theo nhãn</h3>
+        <div id="labels" class="muted">—</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin:0 0 8px 0"><i class="fas fa-clock"></i> Vi phạm gần đây</h3>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr><th>Thời gian</th><th>Loại vi phạm</th><th>Độ tin cậy</th></tr>
+          </thead>
+          <tbody id="latest">
+            <tr><td colspan="3" class="muted">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadMetrics(){
+      const win = document.getElementById('win').value || 60;
+      const res = await fetch(`/metrics.json?source=upload&window=${encodeURIComponent(win)}`);
+      const data = await res.json();
+      document.getElementById('total').textContent = data.total;
+      const top = data.top_label ? `${data.top_label.label} (${data.top_label.count})` : '—';
+      document.getElementById('top').textContent = top;
+      const labelsDiv = document.getElementById('labels');
+      const items = Object.entries(data.by_label || {}).sort((a,b)=> b[1]-a[1]);
+      labelsDiv.textContent = items.length ? items.map(([k,v])=> `${k}: ${v}`).join('  |  ') : '—';
+      const tb = document.getElementById('latest');
+      tb.innerHTML = '';
+      if(data.latest && data.latest.length){
+        for(const ev of data.latest.slice().reverse()){
+          const tr = document.createElement('tr');
+          const t = new Date(ev.ts*1000).toLocaleString();
+          tr.innerHTML = `<td>${t}</td><td><span class="badge">${ev.label}</span></td><td>${(ev.conf||0).toFixed(2)}</td>`;
+          tb.appendChild(tr);
+        }
+      } else {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="3" class="muted">Không có dữ liệu.</td>';
+        tb.appendChild(tr);
+      }
+    }
+    loadMetrics();
+    setInterval(loadMetrics, 1000);
+    document.getElementById('win').addEventListener('change', loadMetrics);
+  </script>
+</body>
+</html>
